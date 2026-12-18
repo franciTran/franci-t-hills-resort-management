@@ -36,10 +36,28 @@ import publicContactSettings from "./publicContactSettings.js";
 dotenv.config();
 
 const app = express();
+app.set("trust proxy", 1);
+
+const allowedOrigins = new Set(
+  [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    process.env.PUBLIC_APP_ORIGIN,
+    ...(process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(",") : []),
+  ]
+    .map((origin) => String(origin || "").trim().replace(/\/$/, ""))
+    .filter(Boolean)
+);
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin(origin, callback) {
+      if (!origin) return callback(null, true);
+      const normalized = origin.replace(/\/$/, "");
+      if (allowedOrigins.has(normalized)) return callback(null, true);
+      return callback(null, false);
+    },
+    credentials: true,
   })
 );
 
