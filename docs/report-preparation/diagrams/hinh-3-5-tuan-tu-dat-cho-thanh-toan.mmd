@@ -1,0 +1,29 @@
+sequenceDiagram
+    autonumber
+    actor Khach as Thành viên
+    actor Admin as Quản trị / Lễ tân
+    participant API as Express API (Transaction)
+    participant DB as MySQL 8.0 (francit_hills)
+
+    Khach->>API: POST /api/customer/reservations (đặt phòng / golf / spa / ẩm thực / du thuyền)
+    API->>DB: BEGIN + SELECT ... FOR UPDATE (kiểm tra trùng lịch, sức chứa)
+    DB-->>API: Hợp lệ -> INSERT booking (status='requested') + booking_contacts + booking_status_events
+    API-->>Khach: 201 Created + Thông báo cho nhân viên
+
+    Admin->>API: POST /api/admin/data/reservations/:type/:id/confirm
+    API->>DB: BEGIN + Khóa phòng/bàn/tee-time/nhân sự + Trừ kho vật phẩm (inventory_movements)
+    DB-->>API: Cập nhật status='confirmed' + Ghi audit_events + Thông báo khách
+    API-->>Admin: 200 OK (Xác nhận thành công)
+
+    opt Nghiệp vụ lưu trú / vận hành
+        Admin->>API: POST .../check-in -> .../check-out
+        API->>DB: Cập nhật checked_in_at / checked_out_at + Đặt phòng cleaning (45 phút) + status='completed'
+    end
+
+    Admin->>API: GET /api/admin/billing/quote -> POST /api/admin/billing/invoices
+    API->>DB: Kiểm tra ưu đãi lần đến (500 USD -> giảm 5%) + Tính phí DV 5% + VAT 8% -> INSERT invoices & invoice_lines
+    API-->>Admin: 201 Created (Hóa đơn INV-xxxxxx)
+
+    Admin->>API: POST /api/admin/billing/payments (số tiền + mã biên nhận)
+    API->>DB: INSERT payments + Cộng điểm (point_transactions) + Nâng hạng (memberships) + Thông báo khách
+    API-->>Admin: 201 Created -> Mở phiếu in Folio A4 có mộc tròn / Xuất .txt / Xuất Excel

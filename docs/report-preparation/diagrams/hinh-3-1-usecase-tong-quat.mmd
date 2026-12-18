@@ -1,0 +1,44 @@
+flowchart LR
+    Guest([Khách vãng lai])
+    Member([Thành viên])
+    Admin([Quản trị / Nhân viên])
+
+    subgraph SYS["Hệ thống Quản lý Dịch vụ FRANCI.T Hills Golf & Resort"]
+        UC1["Xem danh mục phòng, sân golf, spa, ưu đãi"]
+        UC2["Kiểm tra phòng trống & giờ phát bóng"]
+        UC3["Gửi yêu cầu liên hệ (Inquiry)"]
+        UC4["Trò chuyện trợ lý AI Concierge (Cáo Fini)"]
+        UC5["Đăng ký / Đăng nhập / Khôi phục mật khẩu"]
+        UC6["Đặt 6 nhóm dịch vụ (Lưu trú, Golf, Học viện, Spa, Ẩm thực, Du thuyền)"]
+        UC7["Quản lý lịch đặt chỗ, hồ sơ & thông báo"]
+        UC8["Xem thẻ thành viên, điểm thưởng & ưu đãi 5%"]
+        UC9["Gửi phiếu hỗ trợ (Support Ticket)"]
+        UC10["Đăng nhập quản trị & Xác thực PIN 6 chữ số"]
+        UC11["Quản lý & xác nhận 6 nhóm đặt chỗ, đặt hộ khách"]
+        UC12["Check-in / Check-out & Housekeeping 45 phút"]
+        UC13["Quản lý danh mục dịch vụ, bảng giá, kho vật phẩm"]
+        UC14["Quản lý nhân sự, lời mời kích hoạt & ca làm việc"]
+        UC15["Tài chính: Xuất hóa đơn, Thu tiền, In Folio mộc tròn, Xuất Excel/TXT"]
+        UC16["Quản trị hội thoại AI Concierge & duyệt tri thức"]
+    end
+
+    Guest --- UC1
+    Guest --- UC2
+    Guest --- UC3
+    Guest --- UC4
+    Guest --- UC5
+
+    Member --- UC1
+    Member --- UC4
+    Member --- UC6
+    Member --- UC7
+    Member --- UC8
+    Member --- UC9
+
+    Admin --- UC10
+    Admin --- UC11
+    Admin --- UC12
+    Admin --- UC13
+    Admin --- UC14
+    Admin --- UC15
+    Admin --- UC16

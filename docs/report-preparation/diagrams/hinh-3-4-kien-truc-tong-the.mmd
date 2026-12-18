@@ -1,0 +1,29 @@
+flowchart TB
+    subgraph CLIENT["Tầng Trình diễn — React 19 SPA + Tailwind CSS v4 (Vite)"]
+        PUB["Phân khu Công khai\n(/, /rooms, /golf, /wellness, /reserve, /inquire)"]
+        CUS["Cổng Thành viên\n(/account/* — 14 màn hình + Mobile Drawer)"]
+        ADM["Cổng Quản trị\n(/admin/* — 17 màn hình + PIN Gate)"]
+        AIW["Widget AI Concierge Cáo Fini\n(Desktop & Mobile visualViewport)"]
+    end
+
+    subgraph API["Tầng Ứng dụng — Node.js + Express 5 RESTful API"]
+        MW["Lớp trung gian Bảo mật\n(JWT HttpOnly Cookie, session_version, Admin PIN 6 số, Rate Limit)"]
+        SVC["Các Module Nghiệp vụ\n(Catalog, Reservations, Stay/Golf/Academy/Wellness/Dining/Sailing,\nStaff, Inventory, Billing/Loyalty, Relations)"]
+        AIB["Phân hệ AI Concierge\n(aiConcierge.js + aiBusinessTools.js)"]
+        BG["Tác vụ nền 15 giây\n(housekeeping.js — giải phóng phòng sau 45 phút)"]
+    end
+
+    subgraph DATA["Tầng Dữ liệu & Dịch vụ Ngoài"]
+        DB[("MySQL 8.0 (InnoDB, utf8mb4)\nCSDL francit_hills — 73 bảng\nTransaction + SELECT FOR UPDATE")]
+        GEM["Google Gemini REST API\n(Function Calling chỉ-đọc, timeout 20s)"]
+        SMTP["Dịch vụ Email SMTP\n(Nodemailer — Khôi phục mật khẩu & Phản hồi Inquiry)"]
+    end
+
+    PUB & CUS & ADM & AIW -->|HTTP/HTTPS JSON + Cookie /api/*| MW
+    MW --> SVC
+    MW --> AIB
+    SVC <-->|mysql2/promise Pool| DB
+    AIB <-->|Lưu hội thoại & Tri thức| DB
+    AIB <-->|fetch REST + Tool Calling| GEM
+    BG -->|Cập nhật housekeeping_status| DB
+    SVC -->|Gửi email xác nhận| SMTP

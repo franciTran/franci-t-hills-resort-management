@@ -1,0 +1,28 @@
+flowchart LR
+    Member([Thành viên / Khách hàng])
+
+    subgraph PORTAL["Phân hệ Cổng Thành viên (/account/*) & Website (/reserve)"]
+        M1["Đăng nhập / Cập nhật hồ sơ / Đổi mật khẩu"]
+        M2["Đặt phòng khách sạn & chọn phòng ưu tiên"]
+        M3["Đặt giờ phát bóng Golf & chọn dịch vụ đi kèm"]
+        M4["Đặt khóa học Học viện Golf"]
+        M5["Đặt liệu trình Wellness & Spa / chọn phòng & hoạt động"]
+        M6["Đặt bàn Ẩm thực theo khu vực & khung giờ"]
+        M7["Đặt Du thuyền hoàng hôn / Trải nghiệm giải trí"]
+        M8["Theo dõi lịch sử đặt chỗ & trạng thái xử lý"]
+        M9["Xem thẻ thành viên, điểm thưởng & ưu đãi lần đến 5%"]
+        M10["Nhận thông báo chuông & gửi phiếu hỗ trợ"]
+        M11["Hỏi đáp Trợ lý AI Cáo Fini & yêu cầu nhân viên hỗ trợ"]
+    end
+
+    Member --- M1
+    Member --- M2
+    Member --- M3
+    Member --- M4
+    Member --- M5
+    Member --- M6
+    Member --- M7
+    Member --- M8
+    Member --- M9
+    Member --- M10
+    Member --- M11

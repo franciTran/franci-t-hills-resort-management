@@ -1,0 +1,20 @@
+stateDiagram-v2
+    state "Vòng đời Đơn đặt chỗ (6 nhóm dịch vụ)" as BookingFlow {
+        [*] --> requested: Khách gửi yêu cầu / Đặt hộ
+        requested --> confirmed: Quản trị xác nhận (hoặc tự xếp lịch Học viện)
+        requested --> cancelled: Quản trị hủy kèm lý do
+        confirmed --> completed: Hoàn tất lưu trú / lượt Golf / buổi học / dịch vụ
+        confirmed --> no_show: Khách không đến (>= 30 phút sau giờ hẹn, Golf/Học viện)
+        completed --> [*]
+        cancelled --> [*]
+        no_show --> [*]
+    }
+
+    state "Vòng đời Trạng thái Phòng vật lý (rooms)" as RoomFlow {
+        [*] --> ready: Phòng sẵn sàng đón khách
+        ready --> occupied: Check-in (stay_booking_rooms.checked_in_at)
+        occupied --> cleaning: Check-out (đặt housekeeping_ready_at = +45 phút)
+        cleaning --> ready: Tác vụ nền releaseDueRooms() (mỗi 15 giây) hoặc lễ tân đánh dấu sẵn sàng
+        ready --> maintenance: Khóa bảo trì (status='maintenance' / room_blocks)
+        maintenance --> ready: Mở lại phòng
+    }

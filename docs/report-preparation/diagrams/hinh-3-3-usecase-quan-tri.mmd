@@ -1,0 +1,28 @@
+flowchart LR
+    Admin([Quản trị viên / Nhân sự vận hành])
+
+    subgraph ADMIN["Phân hệ Quản trị & Vận hành (/admin/*)"]
+        A1["Xác thực 2 lớp: Đăng nhập + Cổng PIN 6 số + Tự khóa phiên"]
+        A2["Xác nhận / Hủy đặt chỗ & Đặt hộ khách có xác nhận đồng ý"]
+        A3["Điều phối Lưu trú: Gán phòng, Check-in, Check-out, Dọn phòng 45 phút"]
+        A4["Điều phối Golf & Học viện: Tạo Tee-time hàng loạt, Check-in/Hoàn tất lượt"]
+        A5["Điều phối Wellness, Ẩm thực & Du thuyền: Gán KTV, bàn, phục vụ, chuyến tàu"]
+        A6["Quản lý Danh mục dịch vụ, Bảng giá hiệu lực & Tồn kho vật phẩm"]
+        A7["Quản lý Nhân sự: Gửi lời mời kích hoạt, phân ca làm việc & tự động xếp lịch"]
+        A8["Quản trị Tài chính: Gợi ý giá, Xuất hóa đơn VAT/Phí DV, Ghi thu & Chi phí"]
+        A9["In phiếu Folio A4 có mộc tròn, Xuất .txt & Xuất sổ tổng hợp Excel/Sheets"]
+        A10["Quản lý Chương trình Thành viên, Tích điểm, Ưu đãi & Phân tích tài chính"]
+        A11["Giám sát Hội thoại AI Concierge, Phản hồi khách & Duyệt kho tri thức"]
+    end
+
+    Admin --- A1
+    Admin --- A2
+    Admin --- A3
+    Admin --- A4
+    Admin --- A5
+    Admin --- A6
+    Admin --- A7
+    Admin --- A8
+    Admin --- A9
+    Admin --- A10
+    Admin --- A11

@@ -1,0 +1,44 @@
+erDiagram
+    ACCOUNTS ||--o| CUSTOMER_PROFILES : "1:1 hồ sơ khách"
+    ACCOUNTS ||--o| STAFF_PROFILES : "1:1 hồ sơ nhân sự"
+    ACCOUNTS ||--o{ ACCOUNT_ROLES : "phân quyền"
+    ROLES ||--o{ ACCOUNT_ROLES : "vai trò"
+    STAFF_PROFILES ||--o| ADMIN_PIN_SECURITY : "bảo vệ PIN 6 số"
+    STAFF_PROFILES ||--o{ ADMIN_GATE_SESSIONS : "phiên mở khóa"
+    ACCOUNTS ||--o{ NOTIFICATIONS : "nhận thông báo"
+
+    ROOM_TYPES ||--o{ ROOMS : "phòng vật lý"
+    ROOM_TYPES ||--o{ ROOM_RATES : "bảng giá"
+    CUSTOMER_PROFILES ||--o{ STAY_BOOKINGS : "đặt lưu trú"
+    STAY_BOOKINGS ||--|{ STAY_BOOKING_ROOMS : "phòng đặt"
+    ROOMS ||--o{ STAY_BOOKING_ROOMS : "gán phòng"
+
+    GOLF_COURSES ||--o{ TEE_TIMES : "khung giờ"
+    GOLF_COURSES ||--o{ GOLF_BOOKINGS : "đặt golf"
+    CUSTOMER_PROFILES ||--o{ GOLF_BOOKINGS : "đặt tee-time"
+    GOLF_BOOKINGS ||--o{ GOLF_BOOKING_ADDONS : "dịch vụ kèm"
+    GOLF_ADDONS ||--o{ GOLF_BOOKING_ADDONS : "add-on"
+
+    WELLNESS_SERVICES ||--o{ WELLNESS_BOOKINGS : "đặt spa"
+    DINING_AREAS ||--o{ DINING_TABLES : "bàn ăn"
+    DINING_AREAS ||--o{ DINING_BOOKINGS : "đặt bàn"
+    LEISURE_EXPERIENCES ||--o{ SAILING_DAILY_SLOTS : "chuyến du thuyền"
+    LEISURE_EXPERIENCES ||--o{ LEISURE_BOOKINGS : "đặt trải nghiệm"
+    ACADEMY_PROGRAMS ||--o{ ACADEMY_REQUESTS : "đăng ký học golf"
+
+    CUSTOMER_PROFILES ||--o{ RESORT_VISITS : "lần đến (mốc 500 USD)"
+    RESORT_VISITS ||--o{ INVOICES : "gom hóa đơn"
+    INVOICES ||--|{ INVOICE_LINES : "chi tiết dòng"
+    INVOICES ||--o{ PAYMENTS : "thanh toán"
+    CUSTOMER_PROFILES ||--o{ MEMBERSHIPS : "thẻ thành viên"
+    MEMBERSHIP_TIERS ||--o{ MEMBERSHIPS : "hạng thẻ"
+    MEMBERSHIPS ||--o{ POINT_TRANSACTIONS : "lịch sử điểm"
+
+    CUSTOMER_PROFILES ||--o{ AI_CONVERSATIONS : "hội thoại AI"
+    AI_CONVERSATIONS ||--o{ AI_MESSAGES : "tin nhắn"
+    AI_CONVERSATIONS ||--o| AI_GUEST_CONTACTS : "liên hệ khách vãng lai"
+    AI_KNOWLEDGE {
+        bigint id PK
+        varchar title
+        varchar status "draft|approved|archived"
+    }

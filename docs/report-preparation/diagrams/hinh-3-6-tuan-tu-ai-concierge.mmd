@@ -1,0 +1,33 @@
+sequenceDiagram
+    autonumber
+    actor Guest as Khách / Thành viên
+    participant UI as Widget AiConcierge.jsx
+    participant API as backend/aiConcierge.js
+    participant Tools as aiBusinessTools.js
+    participant DB as MySQL (4 bảng AI + Catalog)
+    participant Gemini as Google Gemini REST API
+    actor Staff as Quản trị (/admin/ai)
+
+    Guest->>UI: Nhập câu hỏi và bấm Gửi
+    UI->>UI: Hiển thị tin nhắn lạc quan (Optimistic UI) + Hiệu ứng Fini soạn tin
+    UI->>API: POST /api/ai/message (Cookie franci_customer hoặc franci_ai_guest)
+    API->>API: Kiểm tra Rate Limit (12/phút IP, 6/phút User) & quyền sở hữu hội thoại
+    API->>DB: Lưu ai_messages (sender='customer') + Nạp ai_knowledge (approved) & catalog
+
+    API->>Gemini: POST :generateContent (prompt + dữ liệu tin cậy + 3 functionDeclarations)
+    alt Gemini yêu cầu gọi công cụ (Function Calling)
+        Gemini-->>API: functionCall (check_room_availability / check_golf_tee_times / get_my_reservations)
+        API->>Tools: executeAiBusinessTool (chỉ-đọc, kiểm tra customerId phía server)
+        Tools->>DB: Truy vấn tồn phòng / tee-time / lịch đặt của khách
+        DB-->>Tools: Kết quả thực tế JSON
+        Tools-->>API: functionResponse
+        API->>Gemini: POST :generateContent (vòng 2, withTools=false)
+        Gemini-->>API: Câu trả lời tự nhiên (tối đa 3.000 ký tự)
+        API->>DB: Lưu ai_messages (sender='assistant')
+        API-->>UI: 200 OK (hiển thị câu trả lời của Fini)
+    else Thiếu GEMINI_API_KEY hoặc lỗi / quá hạn 20 giây (Fallback)
+        API->>DB: Lưu câu trả lời dự phòng + Đặt status='needs_staff' + Tạo notifications cho Admin
+        API-->>UI: 200 OK (thông báo đã chuyển nhân viên hỗ trợ)
+        Staff->>API: POST /api/admin/ai/conversations/:id/reply
+        API->>DB: Lưu ai_messages (sender='admin') + Cập nhật status='open'
+    end
