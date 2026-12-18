@@ -123,11 +123,12 @@ app.get("/api/golf/courses", async (req, res) => {
         c.description, c.description_vi, c.image_url, c.is_night_golf,
         r.amount AS rate_amount, r.currency AS rate_currency
         FROM golf_courses c
-        LEFT JOIN golf_rates r ON r.id = (
-          SELECT r2.id FROM golf_rates r2
-          WHERE r2.course_id = c.id AND CURRENT_DATE() BETWEEN r2.starts_on AND r2.ends_on
-          ORDER BY r2.starts_on DESC, r2.id DESC LIMIT 1
-        )
+        LEFT JOIN (
+          SELECT course_id, amount, currency,
+            ROW_NUMBER() OVER (PARTITION BY course_id ORDER BY starts_on DESC, id DESC) AS rn
+          FROM golf_rates
+          WHERE CURRENT_DATE() BETWEEN starts_on AND ends_on
+        ) r ON r.course_id = c.id AND r.rn = 1
         WHERE c.is_active = 1
         ORDER BY FIELD(c.id, 'highland-championship', 'lakeside', 'valley', 'forest', 'executive', 'night-golf'), c.name`),
       db.query("SELECT course_id AS courseId, name FROM golf_facilities WHERE is_active = 1 AND course_id IS NOT NULL ORDER BY id"),

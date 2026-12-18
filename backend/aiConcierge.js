@@ -29,13 +29,13 @@ async function notifyAdmins(conversationId) {
 }
 const serviceQueries = {
   stay: `SELECT t.code, t.name, t.name_vi AS nameVI, r.amount, r.currency FROM room_types t
-    LEFT JOIN room_rates r ON r.id = (SELECT x.id FROM room_rates x WHERE x.room_type_id = t.id AND CURRENT_DATE() BETWEEN x.starts_on AND x.ends_on ORDER BY x.id DESC LIMIT 1)
+    LEFT JOIN (SELECT room_type_id, amount, currency, ROW_NUMBER() OVER (PARTITION BY room_type_id ORDER BY starts_on DESC, id DESC) AS rn FROM room_rates WHERE CURRENT_DATE() BETWEEN starts_on AND ends_on) r ON r.room_type_id = t.id AND r.rn = 1
     WHERE t.is_active = 1 ORDER BY t.id LIMIT 15`,
   golf: `SELECT g.id, g.name, g.name_vi AS nameVI, g.holes, r.amount, r.currency FROM golf_courses g
-    LEFT JOIN golf_rates r ON r.id = (SELECT x.id FROM golf_rates x WHERE x.course_id = g.id AND CURRENT_DATE() BETWEEN x.starts_on AND x.ends_on ORDER BY x.id DESC LIMIT 1)
+    LEFT JOIN (SELECT course_id, amount, currency, ROW_NUMBER() OVER (PARTITION BY course_id ORDER BY starts_on DESC, id DESC) AS rn FROM golf_rates WHERE CURRENT_DATE() BETWEEN starts_on AND ends_on) r ON r.course_id = g.id AND r.rn = 1
     WHERE g.is_active = 1 ORDER BY g.name LIMIT 15`,
   wellness: `SELECT s.name, s.name_vi AS nameVI, s.duration_minutes AS durationMinutes, r.amount, r.currency FROM wellness_services s
-    LEFT JOIN wellness_rates r ON r.id = (SELECT x.id FROM wellness_rates x WHERE x.service_id = s.id AND CURRENT_DATE() BETWEEN x.starts_on AND x.ends_on ORDER BY x.id DESC LIMIT 1)
+    LEFT JOIN (SELECT service_id, amount, currency, ROW_NUMBER() OVER (PARTITION BY service_id ORDER BY starts_on DESC, id DESC) AS rn FROM wellness_rates WHERE CURRENT_DATE() BETWEEN starts_on AND ends_on) r ON r.service_id = s.id AND r.rn = 1
     WHERE s.is_active = 1 ORDER BY s.id LIMIT 15`,
   dining: `SELECT name, name_vi AS nameVI, price_amount AS amount, price_currency AS currency FROM dining_areas WHERE is_active = 1 ORDER BY id LIMIT 15`,
   leisure: `SELECT name, name_vi AS nameVI, duration_minutes AS durationMinutes, price_amount AS amount, price_currency AS currency FROM leisure_experiences WHERE is_active = 1 ORDER BY id LIMIT 15`,

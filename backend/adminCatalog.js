@@ -124,7 +124,7 @@ router.get("/:resource", async (req, res) => {
   const columns = Object.entries(config.fields).map(([alias, spec]) => `c.${spec.column} AS ${alias}`);
   const rate = config.rate;
   const rateColumns = rate ? ", r.amount AS rateAmount, r.currency AS rateCurrency, DATE_FORMAT(r.starts_on, '%Y-%m-%d') AS rateStartsOn, DATE_FORMAT(r.ends_on, '%Y-%m-%d') AS rateEndsOn" : "";
-  const join = rate ? ` LEFT JOIN ${rate.table} r ON r.id = (SELECT x.id FROM ${rate.table} x WHERE x.${rate.foreignKey} = c.${config.key} AND CURRENT_DATE() BETWEEN x.starts_on AND x.ends_on ORDER BY x.starts_on DESC, x.id DESC LIMIT 1)` : "";
+  const join = rate ? ` LEFT JOIN (SELECT ${rate.foreignKey}, amount, currency, starts_on, ends_on, ROW_NUMBER() OVER (PARTITION BY ${rate.foreignKey} ORDER BY starts_on DESC, id DESC) AS rn FROM ${rate.table} WHERE CURRENT_DATE() BETWEEN starts_on AND ends_on) r ON r.${rate.foreignKey} = c.${config.key} AND r.rn = 1` : "";
   try {
     const [rows] = await db.query(`SELECT c.${config.key} AS id, ${columns.join(", ")}${rateColumns} FROM ${config.table} c${join} ORDER BY c.${config.key}`);
     res.json(rows);

@@ -7,18 +7,22 @@ const queries = {
   rooms: `SELECT t.id, t.code, t.name, t.name_vi AS nameVI, t.category AS type, t.area_name AS area,
     t.capacity AS guests, t.size_square_meters AS size, t.image_url AS image, t.description,
     t.description_vi AS descriptionVI, r.amount AS rateAmount, r.currency AS rateCurrency
-    FROM room_types t LEFT JOIN room_rates r ON r.id = (
-      SELECT x.id FROM room_rates x WHERE x.room_type_id = t.id
-      AND CURRENT_DATE() BETWEEN x.starts_on AND x.ends_on
-      ORDER BY x.starts_on DESC, x.id DESC LIMIT 1)
+    FROM room_types t LEFT JOIN (
+      SELECT room_type_id, amount, currency,
+        ROW_NUMBER() OVER (PARTITION BY room_type_id ORDER BY starts_on DESC, id DESC) AS rn
+      FROM room_rates
+      WHERE CURRENT_DATE() BETWEEN starts_on AND ends_on
+    ) r ON r.room_type_id = t.id AND r.rn = 1
     WHERE t.is_active = 1 ORDER BY (r.amount IS NULL), r.amount, t.id`,
   wellness: `SELECT s.id, s.name, s.name_vi AS nameVI, s.category, s.duration_minutes AS durationMinutes,
     s.description, s.description_vi AS descriptionVI, s.icon_key AS icon,
     r.amount AS rateAmount, r.currency AS rateCurrency
-    FROM wellness_services s LEFT JOIN wellness_rates r ON r.id = (
-      SELECT x.id FROM wellness_rates x WHERE x.service_id = s.id
-      AND CURRENT_DATE() BETWEEN x.starts_on AND x.ends_on
-      ORDER BY x.starts_on DESC, x.id DESC LIMIT 1)
+    FROM wellness_services s LEFT JOIN (
+      SELECT service_id, amount, currency,
+        ROW_NUMBER() OVER (PARTITION BY service_id ORDER BY starts_on DESC, id DESC) AS rn
+      FROM wellness_rates
+      WHERE CURRENT_DATE() BETWEEN starts_on AND ends_on
+    ) r ON r.service_id = s.id AND r.rn = 1
     WHERE s.is_active = 1 ORDER BY (r.amount IS NULL), r.amount, s.id`,
   dining: "SELECT id, name, name_vi AS nameVI, subtitle, subtitle_vi AS subtitleVI, description, description_vi AS descriptionVI, min_party_size AS minPartySize, max_party_size AS maxPartySize, icon_key AS icon, price_amount AS priceAmount, price_currency AS priceCurrency, pricing_unit AS pricingUnit FROM dining_areas WHERE is_active = 1 ORDER BY id",
   experiences: "SELECT id, code, name, name_vi AS nameVI, category, description, description_vi AS descriptionVI, duration_minutes AS durationMinutes, image_url AS image, price_amount AS priceAmount, price_currency AS priceCurrency, pricing_unit AS pricingUnit FROM leisure_experiences WHERE is_active = 1 ORDER BY (price_amount IS NULL), price_amount, id",
